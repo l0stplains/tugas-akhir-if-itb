@@ -68,7 +68,7 @@ Hubungan ketergantungan dapat digunakan untuk memilih bagian kode yang relevan m
 
 \textit{Change impact analysis} (CIA) adalah analisis untuk mengidentifikasi bagian perangkat lunak yang mungkin dipengaruhi oleh suatu perubahan. Analisis dimulai dari bagian yang berubah, kemudian menelusuri hubungan pemanggilan atau ketergantungan untuk menemukan bagian yang berpotensi terdampak. Hasilnya dapat digunakan untuk membantu pengujian dan peninjauan perubahan \parencite{RyderTip2001}.
 
-Pada pustaka, perubahan metode internal dapat memengaruhi API publik yang memanggilnya. Namun, hubungan pemanggilan belum menunjukkan bahwa hasil API pasti berubah. Bagian yang disunting harus dapat dijalankan pada setidaknya salah satu versi, dan pengaruhnya harus mencapai nilai kembalian, eksepsi, atau keadaan yang dapat diamati pemanggil. Sebagai contoh, perubahan batas usia dalam metode bantu tidak memengaruhi hasil jika API pemanggil hanya meneruskan masukan berusia minimal 21 tahun pada kedua versi.
+Pada pustaka, perubahan metode internal dapat memengaruhi API publik yang memanggilnya. Namun, hubungan pemanggilan belum menunjukkan bahwa hasil API pasti berubah. Bagian yang disunting harus dapat dijalankan pada setidaknya salah satu versi, dan pengaruhnya harus mencapai nilai kembalian, eksepsi, atau keadaan yang dapat diamati pemanggil. Sebagai contoh, perubahan batas usia dalam metode bantu tidak memengaruhi hasil jika API pemanggil hanya meneruskan nilai usia 21 tahun ke atas pada kedua versi.
 
 Ketepatan hasil CIA bergantung pada hubungan program yang berhasil dimodelkan. Pendekatan konservatif dapat memasukkan kemungkinan pemanggilan yang tidak terjadi saat program dijalankan \parencite{GroveChambers2001}. Sebaliknya, hubungan yang tidak teridentifikasi dapat menyebabkan dampak terlewat. Oleh karena itu, daftar bagian yang berpotensi terdampak masih perlu dianalisis untuk menentukan apakah perubahan perilakunya melanggar kontrak API\@.
 
@@ -77,9 +77,15 @@ Ketepatan hasil CIA bergantung pada hubungan program yang berhasil dimodelkan. P
 
 \textit{Large language model} (LLM) adalah model bahasa yang dilatih pada data berskala besar untuk mempelajari pola urutan token. Token merupakan satuan teks yang diproses model dan dapat berupa kata, bagian kata, atau karakter. Berdasarkan konteks masukan, model menghasilkan urutan token sebagai respons. Pelatihan pada kode program memungkinkan model mempelajari pola kode dan hubungannya dengan deskripsi bahasa alami \parencite{Chen2021Code}.
 
-\textit{Prompt} adalah masukan yang diberikan kepada LLM untuk mengarahkan responsnya. Isinya dapat berupa instruksi, kode, dan informasi pendukung. Salah satu bentuk informasi perubahan adalah \textit{diff}, yaitu representasi perbedaan kode antara dua versi. Dalam analisis perubahan, model dapat menerima implementasi kedua versi, \textit{diff}, dan kode metode yang berkaitan untuk diminta menjelaskan perubahan hasil atau kondisi pemicunya. Ketepatan penjelasan bergantung pada kemampuan model dan informasi yang tersedia; kode metode lain atau kontrak yang tidak diberikan dapat membatasi penilaian.
+\textit{Prompt} adalah masukan yang diberikan kepada LLM untuk mengarahkan responsnya. Isinya dapat berupa instruksi, kode, dan informasi pendukung. Salah satu bentuk informasi perubahan adalah \textit{diff}, yaitu representasi perbedaan kode antara dua versi. Untuk menilai perubahan, model dapat menerima implementasi kedua versi, \textit{diff}, dan kode metode yang berkaitan. Model kemudian diminta menjelaskan perubahan hasil dan kondisi yang memicunya. Jika kode metode yang menentukan hasil atau keterangan kontrak tidak tersedia, model dapat melewatkan perubahan perilaku atau keliru menilai kompatibilitasnya.
 
 Model memiliki batas panjang masukan, dan kemampuannya memanfaatkan informasi juga dapat dipengaruhi oleh posisi informasi di dalam konteks \parencite{Liu2024LostMiddle}. Pemilihan bagian kode yang relevan membantu memusatkan konteks pada persoalan yang dianalisis. Dalam analisis kompatibilitas, penjelasan model perlu diperiksa terhadap kode dan kontrak API agar asumsi yang dihasilkan model tidak dianggap sebagai perilaku yang dijamin pustaka.
+
+Salah satu cara menyusun konteks adalah memilih kode berdasarkan hubungan pemanggilan. Pada BCaLLM, misalnya, program menerapkan aturan untuk memilih kode dan menyertakan ringkasan perubahan metode yang dipanggil. Isi konteks dapat berubah mengikuti hasil penilaian sebelumnya, sementara pemilihannya tetap mengikuti aturan pada program \parencite{Cheng2026BCaLLM}.
+
+Pada pendekatan berbasis agen, LLM ikut menentukan informasi yang perlu dicari. Model memilih alat, misalnya untuk mencari nama metode atau membaca berkas sumber. Hasil dari alat dimasukkan kembali ke konteks model sehingga dapat digunakan untuk menentukan langkah berikutnya. ReAct memperlihatkan bagaimana proses penalaran dan tindakan semacam ini dapat berlangsung secara bergantian \parencite{Yao2023ReAct}.
+
+Pencarian teks dapat membantu agen menemukan penyebutan suatu metode di dalam repositori. Alat analisis statis dapat menyediakan informasi lain, misalnya hubungan pemanggilan yang mungkin terjadi di antara metode. Informasi ini dapat mengarahkan agen ke bagian kode yang perlu dibaca. Pengaruh akses tersebut terhadap hasil tugas dan biaya penelusuran bergantung pada informasi yang diperlukan untuk menyelesaikan tugas \parencite{Sepidband2026CodeRepresentations}.
 
 \section{Evaluasi Deteksi \textit{Breaking Changes}}
 \label{sec:evaluasi-bc}
@@ -100,6 +106,9 @@ Hasil klasifikasi terdiri atas \textit{true positive} (TP), yaitu kasus positif 
 \end{samepage}
 
 Rumus tersebut berlaku jika penyebutnya tidak nol. Kasus positif dan negatif diperlukan untuk menilai kemampuan menemukan BC sekaligus menghindari peringatan yang salah.
+
+Penggunaan sumber daya dapat dinilai dari jumlah token yang diproses dan dihasilkan model serta waktu analisis \parencite{Sepidband2026CodeRepresentations}. Untuk perbandingan yang melibatkan analisis statis, waktu penyiapan hubungan program juga perlu dicatat agar biaya prapemrosesan dan penilaian dapat diperiksa secara terpisah.
+
 
 \section{Studi Terkait}
 \label{sec:studi-terkait}
@@ -139,7 +148,7 @@ Setelah menemukan perbedaan semantik, Sembid memeriksa \textit{triggerability} d
 
 \end{samepage}
 
-Evaluasinya menggunakan 671 pasangan API dari 77 pasangan versi, terdiri atas 308 kasus positif dan 363 kasus negatif. Kasus positif mengandung BC semantik, sedangkan kasus negatif tidak mengandung BC semantik menurut kriteria studi tersebut, meskipun sebagian memiliki perubahan biner. Sembid memperoleh \textit{precision} 81,29\%, \textit{recall} 90,26\%, dan F1 85,54\%. Analisis kesalahan melaporkan 64 FP, termasuk 24 kasus implementasi ulang yang ekuivalen. Sebanyak 30 kasus positif terlewat; penyebabnya antara lain perubahan pencatatan log atau penulisan berkas, kesalahan pengenalan pola perubahan kompatibel, dan refleksi \parencite{Zhang2022Sembid}.
+Evaluasinya menggunakan 671 pasangan API dari 77 pasangan versi, terdiri atas 308 kasus positif dan 363 kasus negatif. Kasus positif mengandung BC semantik, sedangkan kasus negatif tidak mengandung BC semantik menurut kriteria studi tersebut, meskipun terdapat perubahan pada kode hasil kompilasi. Sembid memperoleh \textit{precision} 81,29\%, \textit{recall} 90,26\%, dan F1 85,54\%. Analisis kesalahan melaporkan 64 FP, termasuk 24 kasus implementasi ulang yang ekuivalen. Sebanyak 30 kasus positif terlewat; penyebabnya antara lain perubahan pencatatan log atau penulisan berkas, kesalahan pengenalan pola perubahan kompatibel, dan refleksi \parencite{Zhang2022Sembid}.
 
 Berbeda dari pemeriksaan deklarasi pada Maracas dan Roseau, Sembid menganalisis hubungan perubahan implementasi dengan keluaran API tanpa memerlukan kode klien sebagai masukan utama. Kesalahan pada implementasi ulang yang ekuivalen memperlihatkan bahwa perbedaan struktur komputasi belum tentu disertai pelanggaran kontrak perilaku.
 
@@ -155,7 +164,7 @@ Evaluasinya menggunakan PyBCEval, yang memuat 588 API dari 27 pasangan versi pad
 
 Pada pengujian dengan DeepSeek-V3, BCaLLM memperoleh rata-rata F1 keempat label (\textit{macro-F1}) sebesar 75,98\%. Pembanding yang memakai perbedaan kode dan meneruskan indikasi BC ke seluruh API pemanggil memperoleh 66,21\%. Pembanding LLM menggunakan model dan \textit{prompt} yang sama dengan BCaLLM, tetapi menerima konteks kode hingga dua tingkat pemanggilan tanpa ringkasan perubahan. Rata-rata F1 pembanding ini mencapai 73,12\%. Namun, BCaLLM memprediksi seluruh label dengan tepat pada 50\% API \parencite[Tabel~2]{Cheng2026BCaLLM}.
 
-Ketepatan BCaLLM masih dipengaruhi informasi yang tersedia bagi LLM\@. Hubungan pemanggilan yang tidak teridentifikasi dan pemangkasan konteks dapat menghilangkan kode yang diperlukan untuk menilai kompatibilitas. Kesalahan penalaran, label, atau ringkasan pada satu API juga dapat memengaruhi penilaian API pemanggil \parencite[Bagian~6.4]{Cheng2026BCaLLM}.
+Ketepatan BCaLLM masih dipengaruhi informasi yang tersedia bagi LLM\@. Hubungan pemanggilan yang tidak teridentifikasi dan pemangkasan konteks dapat menghilangkan kode yang diperlukan untuk menilai kompatibilitas. Kesalahan penalaran, label, atau ringkasan pada satu API juga dapat memengaruhi penilaian API pemanggil. Penulis mengusulkan analisis ketergantungan program untuk memperluas informasi yang dapat diperoleh serta melibatkan agen dalam menentukan bagian konteks yang dapat dipangkas \parencite[Bagian~6.4]{Cheng2026BCaLLM}.
 
 Evaluasi tersebut hanya mencakup proyek Python yang tidak menggunakan dependensi pihak ketiga, yaitu pustaka lain di luar pustaka standar Python. Penyusunan PyBCEval juga menyisihkan API yang tidak dapat diberi label secara meyakinkan. Kandidat API dipilih melalui estimasi dampak berbasis analisis statis yang juga digunakan BCaLLM, sehingga kemampuan mendeteksi API terdampak yang luput dari estimasi tersebut belum terukur \parencite[Bagian~5 dan~6.7]{Cheng2026BCaLLM}.
 
