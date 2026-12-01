@@ -19,30 +19,34 @@ Konten pada bab ini berisi gambaran umum dan permasalahan yang akan diselesaikan
 \section{Latar Belakang}
 \label{sec:latar-belakang}
 
-Dalam pengembangan perangkat lunak, pengembang dapat memanfaatkan kembali kode yang telah tersedia untuk memenuhi kebutuhan fungsi yang serupa. Salah satu bentuk pemanfaatan kembali kode tersebut adalah penggunaan pustaka (\textit{library}). Pustaka menyediakan sekumpulan fungsi yang dapat digunakan oleh perangkat lunak lain sehingga pengembang tidak perlu membuat ulang fungsi yang sudah tersedia. Perangkat lunak yang menggunakan pustaka disebut klien. Sebagian fungsi klien bergantung pada kode yang disediakan oleh pustaka tersebut \parencite{Ochoa2023}.
+Dalam pengembangan perangkat lunak, pengembang dapat memanfaatkan kembali kode untuk memenuhi kebutuhan fungsi yang serupa. Salah satu bentuk pemanfaatan kembali kode tersebut adalah penggunaan pustaka (\textit{library}). Pustaka menyediakan sekumpulan fungsi yang dapat dipakai oleh perangkat lunak lain sehingga pengembang tidak perlu menulis ulang kode untuk fungsi tersebut. Perangkat lunak yang menggunakan pustaka disebut klien \parencite{Ochoa2023}.
 
-Klien menggunakan fungsi pustaka melalui \textit{application programming interface} (API). Antarmuka ini menentukan fungsi yang dapat dipanggil dan cara memberikan masukan untuk menjalankan fungsi tersebut. Selain cara pemanggilan, pengembang klien juga mengandalkan ketentuan mengenai masukan yang diterima dan hasil yang akan diberikan pustaka. Ketentuan tersebut membentuk kontrak penggunaan API\@. Berdasarkan kontrak ini, pengembang dapat menulis kode klien untuk menggunakan fungsi pustaka tanpa harus mengetahui seluruh implementasi di dalam pustaka \parencite{Ochoa2023,LiskovWing1994}.
+Klien menggunakan fungsi pustaka melalui \textit{application programming interface} (API). Antarmuka ini menentukan fungsi yang dapat dipanggil dan cara memanggilnya. Klien juga mengandalkan ketentuan mengenai masukan yang diterima dan hasil yang dijamin oleh pustaka. Ketentuan tersebut membentuk kontrak perilaku API dan memungkinkan pengembang menggunakan pustaka tanpa harus memahami seluruh implementasinya \parencite{Ochoa2023,LiskovWing1994}.
 
-Selama pengembangan dan pemeliharaan perangkat lunak, kebutuhan terhadap fungsi pustaka dapat berubah. Kesalahan pada implementasi juga mungkin baru ditemukan setelah pustaka digunakan. Perubahan kebutuhan dan temuan kesalahan tersebut menjadi alasan bagi pengembang pustaka untuk menyesuaikan implementasi, memperbaiki kesalahan, atau menambahkan fungsi. Hasil perubahan kemudian dapat dirilis sebagai versi yang diperbarui. Untuk memanfaatkan perbaikan atau fungsi baru itu, pengembang klien perlu mengganti versi pustaka yang sedang digunakan \parencite{Ochoa2023}.
+Selama pengembangan dan pemeliharaan perangkat lunak, kebutuhan terhadap fungsi pustaka dapat berubah. Pengembang pustaka dapat merilis versi baru untuk memenuhi kebutuhan tersebut atau memperbaiki kesalahan. Untuk memperoleh perbaikan atau fungsi baru, pengembang klien perlu mengganti versi pustaka yang digunakan \parencite{Ochoa2023}.
 
-Penggantian versi perlu mempertimbangkan bahwa kode klien telah ditulis berdasarkan API dan kontrak dari versi pustaka yang sedang digunakan. Jika versi yang diperbarui tidak lagi menyediakan metode yang dipanggil klien, kode klien dapat gagal dikompilasi. Dalam kasus lain, kode klien masih dapat memanggil metode dengan nama dan masukan yang digunakan sebelumnya, tetapi hasil pemanggilan tidak lagi memenuhi kontrak penggunaan. Kedua keadaan tersebut membuat pustaka yang telah diperbarui tidak dapat langsung menggantikan versi sebelumnya untuk penggunaan yang semula didukung. Perubahan pustaka yang merusak kompatibilitas ini disebut \textit{breaking change} (BC) \parencite{Ochoa2023}.
+Saat pustaka diperbarui, kode klien yang sudah ditulis masih bergantung pada API dan kontrak versi sebelumnya. Jika versi baru menghapus metode yang dipanggil oleh klien, kode klien dapat gagal dikompilasi. Dalam kasus lain, pemanggilan masih sah, tetapi perilaku yang diperoleh tidak lagi memenuhi kontrak. Perubahan yang membuat versi baru tidak dapat menggantikan versi lama untuk penggunaan tersebut disebut \textit{breaking change} (BC) \parencite{Ochoa2023}.
 
-Pada kasus kedua tersebut, pemanggilan API masih dapat dilakukan, tetapi hasilnya tidak lagi memenuhi kontrak sebelumnya. Sebagai ilustrasi, suatu metode API menerima bilangan bulat yang menyatakan usia dalam tahun. Kontraknya menjamin nilai kembalian \texttt{true} jika usia minimal 18 tahun, sehingga masukan 20 harus menghasilkan \texttt{true}. Jika pembaruan menaikkan batas usia menjadi 21 tahun, pemanggilan dengan masukan 20 akan menghasilkan \texttt{false}. Klien masih menggunakan nama metode dan argumen yang sama, tetapi hasil pemanggilannya melanggar jaminan kontrak. Perubahan yang melanggar jaminan perilaku seperti ini disebut \textit{behavioral breaking change}, atau BC perilaku. Sebaliknya, perubahan implementasi yang tetap memenuhi jaminan kontrak tidak digolongkan sebagai BC perilaku \parencite{Ochoa2023,LiskovWing1994}.
+Perubahan pada kasus kedua disebut \textit{behavioral breaking change} atau BC perilaku. Sebagai ilustrasi, suatu API menerima usia sebagai bilangan bulat dalam tahun dan menjamin nilai \texttt{true} untuk usia minimal 18 tahun. Jika pembaruan menaikkan batas menjadi 21 tahun, pemanggilan dengan usia 20 tetap sah, tetapi kini menghasilkan \texttt{false}.
 
-Perubahan tersebut dapat ditemukan melalui pengujian perangkat lunak dengan menjalankan program dan memeriksa hasilnya. Namun, hasil pengujian terbatas pada masukan dan kondisi yang dicakup kasus uji. Pada ilustrasi pemeriksaan usia, tes yang tidak memeriksa rentang usia 18--20 tahun dapat tetap lulus meskipun kontrak telah dilanggar. Dengan demikian, kelulusan kasus uji yang tersedia belum menjamin bahwa pembaruan pustaka tetap kompatibel.
+Pengujian perangkat lunak dapat mengungkap pelanggaran tersebut jika kasus uji mencakup masukan yang memicunya. Dampak perubahan juga dapat ditelusuri dengan analisis statis, yaitu pemeriksaan kode tanpa menjalankan program \parencite{Tip1995,RyderTip2001}. Analisis ini membantu menemukan bagian kode yang berpotensi terdampak. Untuk mengetahui apakah perubahan itu melanggar kontrak API, pengembang perlu menafsirkan kode yang terdampak\@.
 
-Selain melalui pelaksanaan kasus uji, dampak perubahan dapat diperiksa menggunakan analisis statis, yaitu pemeriksaan kode program tanpa menjalankannya. Analisis ini dapat menelusuri hubungan antara bagian kode yang berubah dan bagian lain yang berpotensi terdampak \parencite{Tip1995,RyderTip2001}. Tantangannya adalah membedakan perbedaan implementasi dari perubahan yang melanggar kontrak perilaku. Pada pendekatan yang membandingkan representasi kode, perubahan susunan perhitungan dapat terdeteksi sebagai perbedaan meskipun kedua implementasi memberikan hasil yang sama. Akibatnya, perubahan yang tetap kompatibel dapat keliru dilaporkan sebagai BC \parencite{Zhang2022Sembid}. Oleh karena itu, penilaian kompatibilitas perlu mempertimbangkan makna perubahan terhadap perilaku yang dijanjikan API\@.
+Salah satu teknologi yang dapat membantu penafsiran kode tersebut adalah \textit{large language model} (LLM). Model yang dilatih pada kode dapat menjelaskan cara kerja suatu potongan kode \parencite{Chen2021Code}. Penilaian LLM bergantung pada konteks, yaitu kode dan informasi pendukung yang diterimanya. Jika kode yang memengaruhi perilaku API tidak disertakan, model dapat keliru menilai perubahan \parencite{Cheng2026BCaLLM}. Analisis statis dapat membantu memilih kode untuk konteks tersebut dengan menelusuri hubungan antarmetode.
 
-Salah satu teknologi yang dapat dimanfaatkan untuk membantu penafsiran kode adalah \textit{large language model} (LLM), yaitu model bahasa yang dilatih pada data teks berskala besar. Model mempelajari pola bahasa dari data pelatihan dan menggunakannya untuk menghasilkan respons berdasarkan instruksi serta informasi yang diberikan. Pada model yang juga dilatih menggunakan kode program, pola yang dipelajari mencakup hubungan antara implementasi dan deskripsi fungsi dalam bahasa alami \parencite{Chen2021Code}. Kemampuan ini memungkinkan model digunakan untuk menjelaskan operasi suatu potongan kode berdasarkan informasi yang diterimanya. Dalam analisis dampak perubahan kode pustaka, LLM dapat diminta membandingkan implementasi sebelum dan sesudah pembaruan, lalu menjelaskan kemungkinan perubahan hasil dan kondisi yang memicunya \parencite{Cheng2026BCaLLM}.
-
-Penilaian LLM tetap bergantung pada informasi yang diterimanya. Kode dan informasi pendukung yang diberikan kepada model disebut konteks. Jika kode yang memengaruhi hasil API tidak disertakan, model dapat menafsirkan perubahan secara keliru \parencite{Cheng2026BCaLLM}. Analisis statis berpotensi membantu penyusunan konteks dengan menelusuri kode yang berkaitan dengan perubahan dan dampaknya. Informasi tersebut kemudian dapat digunakan LLM untuk menelaah kemungkinan perubahan perilaku dan kesesuaiannya dengan kontrak yang tersedia. Namun, penyediaan konteks tersebut belum menjamin bahwa penilaian model akan benar.
-
-Berdasarkan kebutuhan tersebut, penelitian ini mengkaji integrasi analisis statis dan LLM untuk menganalisis dampak perubahan kode terhadap kompatibilitas perilaku pustaka. Analisis statis digunakan untuk menyediakan informasi hubungan antarkode sebagai konteks penilaian LLM\@. Melalui eksperimen, penelitian ini akan menelaah pengaruh informasi tersebut terhadap ketepatan deteksi BC perilaku, termasuk kondisi ketika konteks membantu penilaian maupun ketika model tetap menghasilkan kesalahan.
+Berdasarkan kebutuhan tersebut, penelitian ini mengkaji integrasi analisis statis dan LLM untuk menganalisis dampak perubahan kode terhadap kompatibilitas perilaku pustaka. Melalui eksperimen, penelitian ini menilai pengaruh dukungan tersebut terhadap efektivitas deteksi BC perilaku dan mengukur sumber daya yang diperlukan.
 
 \section{Rumusan Masalah}
 \label{sec:rumusan-masalah}
+\begin{samepage}
 
-Berdasarkan latar belakang yang sudah dijelaskan sebelumnya, penelitian ini berfokus pada analisis dampak perubahan kode terhadap kompatibilitas perangkat lunak. Persoalan yang dikaji adalah membedakan perubahan perilaku yang melanggar kontrak penggunaan dari perubahan implementasi yang tetap kompatibel. Oleh karena itu, rumusan masalah penelitian ini adalah bagaimana integrasi analisis statis dan LLM memengaruhi ketepatan deteksi BC perilaku.
+Berdasarkan latar belakang yang sudah dijelaskan sebelumnya, penelitian ini berfokus pada efektivitas integrasi analisis statis dan LLM dalam mendeteksi BC perilaku. Hasil analisis statis dapat digunakan untuk memilih konteks berdasarkan aturan atau untuk membantu agen menelusuri kode. Rumusan masalah penelitian ini adalah sebagai berikut.
+
+\begin{enumerate}
+    \item Seberapa besar perbedaan efektivitas deteksi BC perilaku dengan dan tanpa dukungan analisis statis pada pendekatan LLM tanpa agen maupun berbasis agen?
+    \item Bagaimana perbandingan efektivitas deteksi BC perilaku dan penggunaan sumber daya antara kedua cara integrasi tersebut?
+\end{enumerate}
+
+\end{samepage}
 
 \section{Tujuan}
 \label{sec:tujuan}
@@ -50,7 +54,7 @@ Berdasarkan latar belakang yang sudah dijelaskan sebelumnya, penelitian ini berf
 \begingroup
 \clubpenalty=10000
 \widowpenalty=10000
-Tujuan yang akan dicapai dalam tugas akhir ini adalah menentukan pengaruh penggunaan konteks hasil analisis statis terhadap efektivitas LLM dalam mendeteksi BC perilaku. Efektivitas deteksi diukur dari proporsi kasus BC yang berhasil ditemukan dan proporsi peringatan yang benar, dengan LLM tanpa konteks hasil analisis statis sebagai pembanding. Hasil penelitian ini diharapkan dapat menjadi acuan dalam memilih strategi penyusunan konteks yang membantu LLM mendeteksi BC perilaku secara lebih tepat.
+Tujuan yang akan dicapai dalam tugas akhir ini adalah menentukan perbedaan efektivitas deteksi BC perilaku dengan dan tanpa dukungan analisis statis serta membandingkan kedua cara integrasinya dengan LLM\@. Tujuan ini tercapai apabila eksperimen menghasilkan perbandingan \textit{precision}, \textit{recall}, dan F1 pada kasus yang sama serta perbandingan jumlah token dan waktu analisis untuk kedua cara integrasi. Hasilnya diharapkan dapat membantu pengembang memilih pendekatan deteksi BC perilaku dengan mempertimbangkan ketepatan hasil dan sumber daya yang tersedia.
 
 \par
 \endgroup
@@ -61,51 +65,41 @@ Tujuan yang akan dicapai dalam tugas akhir ini adalah menentukan pengaruh penggu
 Terdapat batasan yang diambil dalam pelaksanaan tugas akhir ini, yaitu sebagai berikut.
 
 \begin{enumerate}
-    \begin{samepage}
-    \item Penelitian dilakukan pada metode publik dalam API pustaka Java. Metode pada versi setelah pembaruan masih dapat dipanggil menggunakan bentuk pemanggilan yang sah pada versi sebelumnya.
-    \par
-    \end{samepage}
-    \begin{samepage}
-    \item Perilaku yang diperiksa mencakup nilai kembalian, eksepsi, serta perubahan keadaan program yang dapat diamati melalui API\@.
-    \par
-    \end{samepage}
-    \begin{samepage}
-    \item Dampak perubahan dikaji pada tingkat API pustaka. Dasar penilaian kompatibilitas adalah kontrak API bagi penggunaan yang sebelumnya didukung.
-    \par
-    \end{samepage}
+    \item Kajian mencakup kompatibilitas perilaku API publik pustaka antarversi pada pemanggilan yang tetap sah setelah pembaruan.
+    \item Dampak perubahan dikaji pada tingkat API pustaka berdasarkan perilaku yang dapat diamati oleh klien.
 \end{enumerate}
 
 \section{Metodologi}
 \label{sec:metodologi}
 
-Terdapat beberapa metodologi yang digunakan untuk melaksanakan tugas akhir ini, berikut adalah tahapan pelaksanaannya:
+Penelitian ini berorientasi pada perolehan pengetahuan (\textit{knowledge-seeking}) tentang efektivitas pendekatan deteksi BC perilaku. Pemilihan strategi mengacu pada kerangka ABC, yang memetakan strategi penelitian rekayasa perangkat lunak menurut tingkat kendali dan cakupan generalisasinya \parencite{StolFitzgerald2020}. Di antara strategi tersebut, eksperimen laboratorium dipilih agar pendekatan deteksi dapat dibandingkan dalam kondisi uji yang sama. Tahapan pelaksanaannya adalah sebagai berikut.
 
 \begin{enumerate}
     \widowpenalty=10000
     \item \textbf{Identifikasi Permasalahan}
 
     \nopagebreak
-    Contoh perubahan kode pustaka ditelaah untuk mengidentifikasi perubahan perilaku yang dapat melanggar kontrak API\@. Hasil penelaahan digunakan untuk menetapkan kriteria kompatibilitas dan kebutuhan informasi bagi penilaian LLM\@.
+    Contoh perubahan kode pustaka ditelaah untuk menetapkan kriteria BC perilaku berdasarkan kontrak API\@. Kriteria tersebut menjadi dasar untuk memilih kasus evaluasi dan memeriksa label acuannya.
 
     \item \textbf{Perancangan Eksperimen}
 
     \nopagebreak
-    Berdasarkan hasil identifikasi, dirancang eksperimen untuk membandingkan penilaian LLM dengan dan tanpa konteks hasil analisis statis. Data evaluasi mencakup kasus BC perilaku dan kasus kompatibel dari dataset penelitian terdahulu. Label acuannya ditelaah melalui keterangan dataset dan bukti pendukung yang tersedia, seperti dokumentasi API, tes, atau catatan perubahan. Perbandingan menggunakan model dan kumpulan kasus yang sama.
+    Setelah kasus dipilih, eksperimen dirancang untuk membandingkan deteksi dengan dan tanpa dukungan analisis statis pada LLM tanpa agen maupun berbasis agen. Model dan kasus evaluasi disamakan untuk seluruh pendekatan.
 
     \item \textbf{Implementasi Pendekatan}
 
     \nopagebreak
-    Dari rancangan tersebut, dikembangkan pendekatan yang menggunakan analisis statis untuk menelusuri kode yang berkaitan dengan perubahan dan menyusun konteks bagi LLM\@. Model menerima konteks tersebut untuk memprediksi BC perilaku dan menjelaskan alasannya. Hasil tahap ini berupa implementasi yang dapat digunakan untuk menjalankan eksperimen.
+    Berdasarkan rancangan tersebut, setiap pendekatan diimplementasikan untuk eksperimen. Dukungan analisis statis diberikan melalui konteks yang disusun berdasarkan aturan atau melalui alat yang digunakan agen.
 
-    \item \textbf{Eksperimen dan Pengujian}
+    \item \textbf{Pelaksanaan Eksperimen}
 
     \nopagebreak
-    Setelah implementasi selesai, eksperimen dijalankan sesuai rancangan untuk memperoleh prediksi kompatibilitas pada setiap strategi konteks. Prediksi, alasan model, dan konteks masukan dicatat sebagai data untuk evaluasi.
+    Setelah implementasi selesai, setiap pendekatan dijalankan pada kasus yang telah disiapkan. Prediksi, konteks yang digunakan, jumlah token, dan waktu analisis dicatat sebagai bahan evaluasi.
 
     \item \textbf{Analisis dan Evaluasi}
 
     \nopagebreak
-    Data hasil eksperimen dibandingkan dengan label acuan untuk menghitung \textit{precision}, \textit{recall}, dan F1. Kasus yang salah diklasifikasikan ditelaah untuk mengidentifikasi kemungkinan penyebabnya. Hasil analisis digunakan untuk menyimpulkan pengaruh konteks hasil analisis statis terhadap ketepatan deteksi BC perilaku serta keterbatasan pendekatan.
+    Prediksi hasil eksperimen dibandingkan dengan label acuan untuk mengukur efektivitas deteksi. Perbandingan kedua cara integrasi juga mencakup jumlah token dan waktu analisis.
 \end{enumerate}
 
 \endgroup

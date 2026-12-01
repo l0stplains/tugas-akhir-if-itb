@@ -1,4 +1,4 @@
-# Analisis Dampak Perubahan Kode dan Kompatibilitas Perangkat Lunak melalui Integrasi Analisis Statis dan *Large Language Model* (tentatif)
+# Evaluasi Pendekatan Integrasi Analisis Statis dan *Large Language Model* untuk Deteksi *Behavioral Breaking Changes* Antarversi Pustaka Perangkat Lunak (tentatif)
 
 Tugas Akhir - Institut Teknologi Bandung\
 Program Studi Teknik Informatika
