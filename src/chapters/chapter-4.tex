@@ -1,60 +1,74 @@
 %--------------------------------------------------------------------%
-%
-% Bab IV — Evaluasi dan Pembahasan
-%
+% Bab IV — Rencana Pelaksanaan
 % @author Refki Alfarizi
-%
-%--------------------------------------------------------------------%
-%
-% Berisi tujuan pengujian, skenario, hasil pengujian, dan pembahasan.
-% Ganti teks placeholder dengan isi sebenarnya.
-%
 %--------------------------------------------------------------------%
 
-\chapter{Evaluasi dan Pembahasan}
+\chapter{Rencana Pelaksanaan}
+\label{chap:rencana-pelaksanaan}
 
-Bab ini mempresentasikan pengujian solusi yang dirancang pada Bab
-III dan membahas apakah tujuan serta rumusan masalah telah
-terpenuhi. Hasil yang ditampilkan harus dapat dipertanggungjawabkan
-secara objektif.
+Bab ini menguraikan rencana pelaksanaan tugas akhir yang meliputi jadwal kegiatan, risiko yang mungkin dihadapi, serta langkah untuk mengantisipasi risiko tersebut.
 
-\section{Tujuan Pengujian}
+\section{Jadwal}
+\label{sec:jadwal}
 
-Tuliskan tujuan pengujian yang spesifik dan terukur. Setiap tujuan
-sebaiknya berkaitan langsung dengan tujuan tugas akhir dan
-rumusan masalah di Bab I.
+Pengerjaan tugas akhir diawali dengan penyusunan proposal. Pada tahap ini, hasil studi literatur digunakan untuk merumuskan masalah dan memilih pendekatan deteksi BC perilaku yang akan dibandingkan. Rancangan penelitian kemudian disempurnakan berdasarkan masukan dari seminar proposal. Gambar~\ref{fig:jadwal-ta} menunjukkan jadwal kegiatan sejak penyusunan proposal hingga penyelesaian laporan tugas akhir.
 
-\blindtext
+\begin{figure}[!htbp]
+    \centering
+    \input{resources/figures/bab4-jadwal}
+    \caption{Jadwal pelaksanaan tugas akhir}
+    \label{fig:jadwal-ta}
+\end{figure}
 
-\section{Skenario Pengujian}
+\begin{samepage}
+Untuk membandingkan keempat pendekatan pada Bab~\ref{chap:analisis-deteksi}, diperlukan kasus perubahan kode yang melanggar kontrak API dan kasus yang tetap memenuhi kontrak tersebut. Kedua kelompok kasus ini disiapkan pada Januari dan Februari 2027. Sesuai dengan metodologi pada Subbab~\ref{sec:metodologi}, perubahan kode pada setiap pasangan versi pustaka ditelaah berdasarkan kontrak API versi lama. Hasil penelaahan tersebut menjadi dasar penetapan label acuan untuk setiap kasus.
 
-Jelaskan metode, lingkungan, data uji, dan langkah-langkah
-pengujian yang dilakukan. Skenario harus cukup jelas agar pengujian
-dapat direplikasi oleh pembaca.
+\end{samepage}
 
-\blindtext
+Kasus yang telah diberi label kemudian dibagi menurut tujuan penggunaannya. Sebagian digunakan untuk merancang dan menguji aturan pemilihan kode pada P2 serta alat penelusuran pada P3 dan P4. Sisanya disisihkan untuk evaluasi utama agar hasil evaluasi tidak dipengaruhi oleh penyesuaian pendekatan pada kasus yang sama. Perancangan kerangka eksperimen dijadwalkan pada Februari, sedangkan implementasinya berlangsung dari akhir Februari hingga Maret.
 
-\section{Hasil Pengujian}
+Kerangka eksperimen tersebut kemudian diuji pada akhir Maret melalui eksperimen pendahuluan. Pengujian ini bertujuan untuk memastikan bahwa keempat pendekatan menerima konteks awal yang sama dan hanya dapat mengakses kode sesuai dengan rancangan masing-masing. Jumlah token yang digunakan setiap pendekatan per kasus juga dicatat untuk memperkirakan biaya eksperimen utama.
 
-Sajikan hasil pengujian secara faktual menggunakan tabel, grafik,
-atau angka. Hindari interpretasi panjang di subbab ini; fokuskan
-pada data dan temuan yang diperoleh.
+Dalam eksperimen utama pada April, keempat pendekatan dijalankan pada setiap kasus evaluasi dengan jumlah pengulangan yang sama. Prediksi masing-masing pendekatan dibandingkan dengan label acuan untuk mengukur efektivitas deteksi. Khusus untuk P2 dan P4, perbandingan juga mencakup jumlah token dan waktu analisis per kasus.
 
-    \subsection{Subbab}
+Analisis hasil eksperimen berlangsung hingga Mei. Kasus yang menghasilkan prediksi berbeda antarpendekatan ditelaah lebih lanjut untuk mencari kemungkinan penyebab perbedaan tersebut. Salah satu hal yang diperiksa adalah apakah kode yang menentukan perilaku API tercakup dalam konteks yang diterima model.
 
-    \blindtext
+Penyusunan laporan berlangsung seiring dengan pelaksanaan penelitian. Pemilihan kasus dan rancangan eksperimen didokumentasikan sejak Februari. Setelah hasil evaluasi diperoleh, laporan dilengkapi dengan pembahasan dan kesimpulan. Perbaikan laporan berdasarkan masukan dari pembimbing dan penguji dijadwalkan hingga Juni.
 
-    \subsubsection{Subsubbab}
+\clearpage
+\section{Risiko}
+\label{sec:risiko}
 
-    \blindtext
+Kendala yang timbul selama penyiapan kasus dan pelaksanaan eksperimen dapat membatasi cakupan evaluasi atau mengurangi keandalan hasil perbandingan. Tabel~\ref{tab:risiko-ta} memuat lima risiko utama pada kedua tahap tersebut beserta dampak dan rencana mitigasinya.
 
-\blindtext
-
-\section{Pembahasan}
-
-Interpretasikan hasil pengujian dan kaitkan dengan rumusan masalah
-serta tujuan tugas akhir. Jelaskan apakah solusi yang diusulkan
-berhasil, keterbatasannya, dan perbandingannya dengan studi terkait
-jika relevan.
-
-\blindtext
+\begin{table}[!htbp]
+    \centering
+    \caption{Risiko pelaksanaan tugas akhir dan rencana mitigasi}
+    \label{tab:risiko-ta}
+    \linespread{1.12}\selectfont
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.46\linewidth-4\tabcolsep\relax}@{}}
+        \toprule
+        \textbf{Risiko} & \textbf{Dampak} & \textbf{Rencana mitigasi} \\
+        \midrule
+        Dokumentasi versi lama tidak menjelaskan apakah perilaku yang berubah dijamin oleh API\@. &
+        Perubahan yang masih sesuai dengan kontrak dapat keliru diberi label BC perilaku. &
+        Memeriksa spesifikasi API dan panduan penggunaan pustaka versi lama. Kasus yang labelnya belum dapat dipastikan disisihkan dari evaluasi utama. \\
+        \midrule
+        Jumlah kasus yang memenuhi kriteria pada salah satu kelompok terlalu sedikit. &
+        Hasil evaluasi menjadi terlalu peka terhadap kesalahan prediksi pada beberapa kasus. &
+        Memeriksa jumlah kasus dengan dan tanpa BC perilaku selama seleksi dan mencari kasus tambahan dari pasangan versi lain dengan kriteria yang sama. \\
+        \midrule
+        Prediksi LLM untuk kasus yang sama berbeda antarpercobaan. &
+        Hasil satu percobaan dapat memberi kesan keliru bahwa satu pendekatan lebih efektif. &
+        Menetapkan versi dan konfigurasi model yang sama, mengulangi penilaian setiap kasus, serta melaporkan variasi hasil antarpercobaan. \\
+        \midrule
+        Agen menggunakan lebih banyak token per kasus daripada yang diperkirakan. &
+        Biaya pemakaian LLM dapat melampaui anggaran sebelum seluruh pengulangan selesai. &
+        Memperkirakan biaya seluruh pengulangan dari pemakaian token selama eksperimen pendahuluan dan membatasi jumlah pemanggilan alat per kasus secara seragam pada P3 dan P4. \\
+        \midrule
+        Kakas analisis statis gagal membentuk \textit{call graph} pada salah satu versi pustaka. &
+        P2 dan P4 tidak dapat menggunakan informasi pemanggilan dari versi tersebut. &
+        Menguji kakas pada kedua versi dan melengkapi dependensi yang diperlukan. Jika kendala berlanjut, kasus disisihkan dari keempat pendekatan dan alasannya dicatat. \\
+        \bottomrule
+    \end{tabular}
+\end{table}

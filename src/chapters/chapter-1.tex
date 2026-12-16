@@ -14,7 +14,7 @@
 \@clubpenalty=10000
 \makeatother
 
-Konten pada bab ini berisi gambaran umum dan permasalahan yang akan diselesaikan dalam tugas akhir ini. Bab ini dimulai dari penjelasan latar belakang masalah, rumusan masalah, tujuan, batasan masalah, dan diakhiri dengan metodologi pelaksanaan tugas akhir ini.
+Bab ini menguraikan latar belakang dan rumusan masalah penelitian, tujuan beserta ukuran keberhasilannya, batasan masalah, serta metodologi pelaksanaan tugas akhir.
 
 \section{Latar Belakang}
 \label{sec:latar-belakang}
@@ -31,15 +31,15 @@ Perubahan pada kasus kedua disebut \textit{behavioral breaking change} atau BC p
 
 Pengujian perangkat lunak dapat mengungkap pelanggaran tersebut jika kasus uji mencakup masukan yang memicunya. Dampak perubahan juga dapat ditelusuri dengan analisis statis, yaitu pemeriksaan kode tanpa menjalankan program \parencite{Tip1995,RyderTip2001}. Analisis ini membantu menemukan bagian kode yang berpotensi terdampak. Untuk mengetahui apakah perubahan itu melanggar kontrak API, pengembang perlu menafsirkan kode yang terdampak\@.
 
-Salah satu teknologi yang dapat membantu penafsiran kode tersebut adalah \textit{large language model} (LLM). Model yang dilatih pada kode dapat menjelaskan cara kerja suatu potongan kode \parencite{Chen2021Code}. Penilaian LLM bergantung pada konteks, yaitu kode dan informasi pendukung yang diterimanya. Jika kode yang memengaruhi perilaku API tidak disertakan, model dapat keliru menilai perubahan \parencite{Cheng2026BCaLLM}. Analisis statis dapat membantu memilih kode untuk konteks tersebut dengan menelusuri hubungan antarmetode.
+Salah satu teknologi yang dapat membantu penafsiran kode tersebut adalah \textit{large language model} (LLM). Model yang dilatih pada kode dapat menjelaskan cara kerja program berdasarkan konteks, yaitu kode dan informasi pendukung yang diterimanya \parencite{Chen2021Code}. Jika kode yang memengaruhi perilaku API terlewat, model dapat keliru menilai perubahan \parencite{Cheng2026BCaLLM}.
 
-Berdasarkan kebutuhan tersebut, penelitian ini mengkaji integrasi analisis statis dan LLM untuk menganalisis dampak perubahan kode terhadap kompatibilitas perilaku pustaka. Melalui eksperimen, penelitian ini menilai pengaruh dukungan tersebut terhadap efektivitas deteksi BC perilaku dan mengukur sumber daya yang diperlukan.
+Analisis statis dapat membantu memilih kode sebelum penilaian. Pada pendekatan berbasis agen, LLM dapat meminta hasil analisis melalui alat ketika memerlukan informasi tambahan \parencite{Yao2023ReAct}. Berdasarkan kebutuhan tersebut, penelitian ini mengkaji efektivitas integrasi analisis statis dan LLM untuk mendeteksi BC perilaku beserta sumber daya yang diperlukan.
 
 \section{Rumusan Masalah}
 \label{sec:rumusan-masalah}
 \begin{samepage}
 
-Berdasarkan latar belakang yang sudah dijelaskan sebelumnya, penelitian ini berfokus pada efektivitas integrasi analisis statis dan LLM dalam mendeteksi BC perilaku. Hasil analisis statis dapat digunakan untuk memilih konteks berdasarkan aturan atau untuk membantu agen menelusuri kode. Rumusan masalah penelitian ini adalah sebagai berikut.
+LLM dapat melewatkan BC perilaku apabila kode yang menentukan perilaku API tidak tercakup dalam konteks yang diterimanya. Hasil analisis statis dapat digunakan untuk memilih konteks berdasarkan aturan atau untuk membantu agen menelusuri kode. Untuk menilai manfaat kedua cara integrasi tersebut, perlu diketahui seberapa besar perbedaan efektivitas deteksi dan penggunaan sumber dayanya pada kasus yang sama. Rumusan masalah penelitian ini adalah sebagai berikut.
 
 \begin{enumerate}
     \item Seberapa besar perbedaan efektivitas deteksi BC perilaku dengan dan tanpa dukungan analisis statis pada pendekatan LLM tanpa agen maupun berbasis agen?
@@ -48,7 +48,7 @@ Berdasarkan latar belakang yang sudah dijelaskan sebelumnya, penelitian ini berf
 
 \end{samepage}
 
-\section{Tujuan}
+\section{Tujuan dan Ukuran Keberhasilan Pencapaian}
 \label{sec:tujuan}
 
 \begingroup
@@ -62,7 +62,7 @@ Tujuan yang akan dicapai dalam tugas akhir ini adalah menentukan perbedaan efekt
 \section{Batasan Masalah}
 \label{sec:batasan-masalah}
 
-Terdapat batasan yang diambil dalam pelaksanaan tugas akhir ini, yaitu sebagai berikut.
+Batasan masalah dalam penelitian ini adalah sebagai berikut.
 
 \begin{enumerate}
     \item Kajian mencakup kompatibilitas perilaku API publik pustaka antarversi pada pemanggilan yang tetap sah setelah pembaruan.
@@ -84,7 +84,7 @@ Penelitian ini berorientasi pada perolehan pengetahuan (\textit{knowledge-seekin
     \item \textbf{Perancangan Eksperimen}
 
     \nopagebreak
-    Setelah kasus dipilih, eksperimen dirancang untuk membandingkan deteksi dengan dan tanpa dukungan analisis statis pada LLM tanpa agen maupun berbasis agen. Model dan kasus evaluasi disamakan untuk seluruh pendekatan.
+    Setelah kasus dipilih, dirancang empat kondisi eksperimen. LLM tanpa agen dan LLM berbasis agen masing-masing diuji dengan dan tanpa dukungan analisis statis. Model dan kasus evaluasi disamakan.
 
     \item \textbf{Implementasi Pendekatan}
 

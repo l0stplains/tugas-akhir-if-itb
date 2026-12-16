@@ -1,0 +1,67 @@
+% Proposal individu IF4091, Bab I sampai dengan Bab IV.
+\documentclass[12pt,a4paper,onecolumn,oneside,final]{report}
+
+\usepackage[titles]{tocloft}
+\input{config/if-itb-thesis.sty}
+\input{config/thesis-metadata}
+\date{Desember 2026}
+\makeatletter
+\hypersetup{pdftitle={\@title},pdfauthor={Refki Alfarizi},pdfsubject={IF4091/Penyusunan Proposal}}
+\makeatother
+\newcommand{\approvaldate}{16 Desember 2026}
+\bibliography{references}
+
+% Penomoran per bab sesuai templat proposal IF4091.
+\counterwithout{figure}{section}
+\counterwithout{table}{section}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\captionsetup[figure]{labelsep=period}
+\captionsetup[table]{labelsep=period,position=top}
+
+\renewcommand{\cftchappresnum}{BAB\space}
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+\setlength{\cftchapnumwidth}{4.6em}
+\renewcommand{\cftfigpresnum}{Gambar\space}
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfigindent}{0pt}
+\setlength{\cftfignumwidth}{6.5em}
+\renewcommand{\cfttabpresnum}{Tabel\space}
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabindent}{0pt}
+\setlength{\cfttabnumwidth}{5.5em}
+
+\makeatletter
+\let\proposalchapterentry\l@chapter
+\renewcommand{\l@chapter}[2]{\proposalchapterentry{\MakeUppercase{#1}}{#2}}
+\makeatother
+
+\begin{document}
+    \input{chapters/proposal-front}
+    \renewcommand{\contentsname}{DAFTAR ISI}
+    \renewcommand{\listfigurename}{DAFTAR GAMBAR}
+    \renewcommand{\listtablename}{DAFTAR TABEL}
+    \begingroup
+        \hyphenpenalty=10000
+        \cftsetrmarg{2.55em plus 1fil}
+        \tableofcontents
+    \endgroup
+    \clearpage
+    \listoffigures
+    \clearpage
+    \listoftables
+    \clearpage
+    \input{chapters/abbreviations}
+    \clearpage
+
+    \pagenumbering{arabic}
+    \renewcommand{\chaptername}{BAB}
+    \renewcommand{\thechapter}{\Roman{chapter}}
+    \titleformat*{\section}{\bfseries\Large}
+    \input{chapters/chapter-1}
+    \input{chapters/chapter-2}
+    \input{chapters/chapter-3}
+    \input{chapters/chapter-4}
+
+    \printbibliography[heading=bibintoc,title={DAFTAR PUSTAKA}]
+\end{document}

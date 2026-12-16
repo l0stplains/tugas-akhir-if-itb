@@ -1,0 +1,33 @@
+% Kolom pertama mewakili September 2026, kolom terakhir Juni 2027.
+\begin{tikzpicture}[x=0.84cm, y=-0.64cm, font=\small, inner sep=0pt]
+    \draw (-7,0) -- (10,0);
+    \node[anchor=west, font=\small\bfseries] at (-6.9,1) {Kegiatan};
+    \node[font=\small\bfseries] at (2,0.5) {2026};
+    \node[font=\small\bfseries] at (7,0.5) {2027};
+    \draw[thin] (0,1) -- (10,1);
+    \foreach \monthname [count=\column from 0] in
+        {Sep,Okt,Nov,Des,Jan,Feb,Mar,Apr,Mei,Jun} {
+        \node at (\column+0.5,1.5) {\monthname};
+        \draw[black!25, thin] (\column,1) -- (\column,12);
+    }
+    \draw[black!55] (4,0) -- (4,12);
+    \draw (0,0) -- (0,12);
+    \draw (-7,2) -- (10,2);
+    \foreach \activity/\startmonth/\endmonth [count=\row from 2] in {
+        Penyusunan proposal/0/4,
+        Seminar dan revisi proposal/3/5,
+        Penyiapan kasus evaluasi/4/6,
+        Perancangan eksperimen/5/6,
+        Implementasi kerangka eksperimen/5/7,
+        Eksperimen pendahuluan/6/7,
+        Eksperimen utama/7/8,
+        Analisis dan evaluasi/7/9,
+        Penyusunan laporan/5/9,
+        Penyelesaian laporan/8/10} {
+        \node[anchor=west] at (-6.9,\row+0.5) {\activity};
+        \fill[black!70] (\startmonth+0.06,\row+0.24)
+            rectangle (\endmonth-0.06,\row+0.76);
+        \draw[black!25, thin] (-7,\row+1) -- (10,\row+1);
+    }
+    \draw (-7,12) -- (10,12);
+\end{tikzpicture}
