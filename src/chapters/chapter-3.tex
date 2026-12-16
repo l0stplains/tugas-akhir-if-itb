@@ -6,16 +6,26 @@
 \chapter{Analisis Deteksi \textit{Behavioral Breaking Changes}}
 \label{chap:analisis-deteksi}
 
-Tujuan utama penulisan bab ini adalah untuk menguraikan rencana penyelesaian persoalan deteksi BC perilaku. Bab ini memaparkan analisis persoalan, alasan pemilihan pendekatan, dan gambaran eksperimen untuk membandingkan pendekatan tersebut.
+Bab ini membahas persoalan deteksi BC perilaku, alasan pemilihan pendekatan, serta rancangan eksperimen untuk membandingkan pendekatan tersebut.
 
 \section{Analisis Persoalan}
 \label{sec:analisis-persoalan-bc}
 
-Sebelum beralih ke versi baru pustaka, pengembang perlu mengetahui apakah kode klien masih dapat mengandalkan perilaku yang dijamin oleh versi lama. Pemeriksaan dalam penelitian ini dimulai dari satu API publik yang telah ditentukan dan dapat dipanggil pada kedua versi. Detektor memeriksa kode pustaka untuk memperkirakan apakah versi baru melanggar kontrak API bagi pemanggilan yang sebelumnya didukung.
+Sebelum memperbarui pustaka, pengembang perlu mengetahui apakah versi baru masih memenuhi kontrak API yang digunakan klien. Untuk setiap kasus, detektor menelaah kode kedua versi pustaka. Sasarannya adalah satu API publik yang telah ditentukan dan tetap dapat dipanggil setelah pembaruan.
 
-Pemeriksaan kode API saja dapat melewatkan perubahan pada metode yang dipanggilnya. Pada contoh pemeriksaan usia di Bab~I, hasil API dapat ditentukan oleh metode bantu yang memeriksa batas usia. Jika batas pada metode bantu dinaikkan dari 18 menjadi 21 tahun dan hasilnya diteruskan kepada klien, pemanggilan dengan usia 20 tahun akan ditolak meskipun kode metode publik tetap sama. Penolakan tersebut melanggar kontrak lama yang menjamin penerimaan mulai usia 18 tahun.
+Perilaku API dapat berubah meskipun kode metode publik tetap sama. Pada contoh di Bab~I, misalkan \texttt{bolehDaftar} langsung mengembalikan hasil metode bantu \texttt{cekUsia}. Gambar~\ref{fig:batas-usia} menunjukkan akibat kenaikan batas usia pada \texttt{cekUsia} dari 18 menjadi 21 tahun. Pengguna berusia 20 tahun kini ditolak, padahal kontrak lama menjamin penerimaan mulai usia 18 tahun.
 
-Hubungan pemanggilan membantu menemukan metode bantu yang perlu diperiksa. Untuk mengetahui akibat perubahan, detektor juga perlu menilai apakah masukan yang didukung mencapai kode yang berubah dan apakah pengaruhnya sampai kepada klien. Perilaku yang dihasilkan kemudian diperiksa terhadap kontrak lama. Penilaian ini membutuhkan kode yang relevan serta penafsiran tentang bagaimana perubahan pada kode itu memengaruhi perilaku API\@.
+\begin{figure}[!htbp]
+    \centering
+    \input{resources/figures/bab3-batas-usia}
+    \caption{Dampak perubahan batas usia pada metode bantu terhadap hasil API}
+    \label{fig:batas-usia}
+\end{figure}
+
+\begin{samepage}
+Pada contoh tersebut, kedua versi memanggil \texttt{cekUsia} untuk setiap masukan, tetapi hasilnya hanya berbeda untuk usia 18--20 tahun. Hubungan pemanggilan membantu menemukan metode yang perlu diperiksa. Detektor masih perlu menentukan masukan yang memicu perbedaan dan menilai apakah hasil yang diterima klien melanggar kontrak lama.
+
+\end{samepage}
 
 LLM dapat melewatkan pelanggaran kontrak jika konteksnya tidak memuat metode bantu yang berubah. Memperluas konteks dapat membantu model menemukan perubahan tersebut sekaligus menambah jumlah token yang diproses. Untuk membandingkan efektivitas deteksi dan penggunaan sumber daya, eksperimen perlu menggunakan kasus yang sama dengan variasi pada dukungan analisis statis dan cara model memperoleh konteks.
 
@@ -24,24 +34,28 @@ LLM dapat melewatkan pelanggaran kontrak jika konteksnya tidak memuat metode ban
 
 Pengaruh perubahan terhadap perilaku API dapat diperiksa melalui tes atau penelaahan kode. Penelitian ini memilih penelaahan kode agar perbandingan berfokus pada cara LLM memperoleh konteks.
 
-Pada BCaLLM, konteks tiap penilaian disiapkan dengan aturan yang memanfaatkan hubungan pemanggilan \parencite{Cheng2026BCaLLM}. Dalam pendekatan berbasis agen, model menentukan informasi yang dicari selama penilaian. Agen dapat melewatkan kode yang relevan atau memeriksa bagian yang tidak diperlukan. Tabel~\ref{tab:pendekatan-deteksi-bc} menunjukkan empat pendekatan berdasarkan cara memperoleh konteks dan dukungan analisis statis.
+Pada BCaLLM, program memilih konteks berdasarkan aturan yang memanfaatkan hubungan pemanggilan \parencite{Cheng2026BCaLLM}. Pada pendekatan berbasis agen, model dapat mencari informasi selama penilaian, tetapi juga dapat melewatkan kode yang relevan atau memeriksa bagian yang tidak diperlukan.
+
+Keempat pendekatan pada Tabel~\ref{tab:pendekatan-deteksi-bc} menerima konteks awal yang sama, yaitu kode API sasaran pada kedua versi, perbedaan kode (\textit{diff}) API tersebut, dan informasi kontrak yang tersedia. Perbedaannya terletak pada akses terhadap kode tambahan.
 
 \begin{table}[!htbp]
     \centering
     \caption{Pendekatan deteksi yang dibandingkan}
     \label{tab:pendekatan-deteksi-bc}
+    \linespread{1}\small
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
         \toprule
         \textbf{Penilaian} & \textbf{Tanpa dukungan analisis statis} & \textbf{Dengan dukungan analisis statis} \\
         \midrule
-        Tanpa agen & \textbf{P1.} Konteks awal & \textbf{P2.} Tambahan kode hasil analisis statis \\
-        Berbasis agen & \textbf{P3.} Alat pencarian dan pembacaan kode & \textbf{P4.} Alat P3 dan alat analisis statis \\
+        Tanpa agen & \textbf{P1.} Kode API sasaran, \textit{diff}, dan informasi kontrak & \textbf{P2.} Konteks P1 dan kode yang dipilih melalui \textit{call graph} \\
+        \addlinespace
+        Berbasis agen & \textbf{P3.} Alat untuk mencari dan membaca kode & \textbf{P4.} Alat pada P3 dan alat penelusuran \textit{call graph} \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{samepage}
-Pada penilaian tanpa agen, P1 menjadi pembanding untuk mengukur perubahan efektivitas ketika kode hasil analisis statis ditambahkan pada konteks P2. Agen juga dapat menemukan kode tambahan melalui pencarian dan pembacaan berkas. Karena itu, P4 perlu dibandingkan dengan P3 yang menggunakan alat umum yang sama. Kedua pasangan tersebut menjawab rumusan masalah pertama.
+P1 menjadi pembanding bagi P2 untuk mengukur perubahan efektivitas deteksi setelah konteks awal dilengkapi dengan kode hasil penelusuran \textit{call graph}. Agen juga dapat menemukan kode melalui pencarian dan pembacaan berkas. Karena itu, P4 dibandingkan dengan P3 yang menyediakan alat umum yang sama. Kedua perbandingan ini menjawab rumusan masalah pertama.
 
 \end{samepage}
 
@@ -50,7 +64,7 @@ Rumusan masalah kedua membandingkan efektivitas deteksi dan penggunaan sumber da
 \section{Gambaran Solusi}
 \label{sec:gambaran-solusi-bc}
 
-Kerangka eksperimen menjalankan keempat pendekatan dengan model dan kasus evaluasi yang sama. Kakas pengelolaan versi digunakan untuk mengambil kode kedua versi pustaka. Untuk setiap kasus, konteks awal yang sama memuat implementasi API sasaran pada kedua versi, perbedaan kode API tersebut, dan informasi kontrak yang tersedia. Gambar~\ref{fig:alur-eksperimen-bc} menunjukkan alur dari penyiapan konteks hingga evaluasi.
+Kerangka eksperimen menjalankan keempat pendekatan dengan model dan kasus evaluasi yang sama. Untuk menyiapkan konteks awal, kerangka mengambil kode kedua versi pustaka melalui kakas pengelolaan versi. Gambar~\ref{fig:alur-eksperimen-bc} menunjukkan alur dari penyiapan konteks hingga evaluasi.
 
 \begin{figure}[htbp]
     \centering
