@@ -1,0 +1,26 @@
+% Setiap baris menunjukkan satu pemanggilan pada versi pustaka yang berbeda.
+\begin{tikzpicture}[
+    font=\small,
+    heading/.style={font=\small\bfseries},
+    method/.style={draw=black!75, line width=0.5pt, rounded corners=1pt,
+        minimum height=0.73cm, inner sep=0pt, font=\small\ttfamily},
+    flow/.style={->, >=stealth, line width=0.5pt}
+]
+    \node[heading] at (0,0.82) {Versi};
+    \node[heading] at (3.12,0.82) {API publik \normalfont\small(kode identik)};
+    \node[heading] at (8.25,0.82) {Metode bantu};
+    \node[heading] at (12.08,0.82) {Hasil API};
+
+    \foreach \version/\rowY/\threshold/\result in
+        {Lama/0/18/true,Baru/-0.95/21/false} {
+        \node at (0,\rowY) {\version};
+        \node[method, minimum width=3.76cm] (api) at (3.12,\rowY) {bolehDaftar(20)};
+        \node[method, minimum width=4.55cm] (helper) at (8.25,\rowY) {};
+        \node[font=\small\ttfamily] at (7.38,\rowY) {cekUsia(20)};
+        \draw[black!60, line width=0.4pt] (8.77,\rowY) ++(0,-0.36) -- ++(0,0.72);
+        \node at (9.65,\rowY) {$20 \geq \mathbf{\threshold}$};
+        \node[font=\small\ttfamily\bfseries, minimum width=1.36cm] (output) at (12.08,\rowY) {\result};
+        \draw[flow] (api) -- (helper);
+        \draw[flow] (helper) -- (output);
+    }
+\end{tikzpicture}

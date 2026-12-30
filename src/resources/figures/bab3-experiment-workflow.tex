@@ -1,0 +1,20 @@
+% Diagram vektor untuk Bab III.
+\begin{tikzpicture}[
+    process/.style={
+        draw=black!75, line width=0.5pt, rounded corners=1pt,
+        minimum height=0.60cm, minimum width=3.65cm,
+        align=center, font=\small
+    },
+    flow/.style={->, >=stealth, line width=0.5pt}
+]
+    \node[process] (context) at (-4.65,0) {Konteks awal};
+    \node[process] (detection) at (0,0) {Deteksi pada P1--P4};
+    \node[process] (records) at (4.65,0) {Prediksi, token, dan waktu};
+    \node[process] (eval) at (0,-1.03) {Evaluasi perbandingan};
+    \node[process, minimum width=2.7cm] (labels) at (-4.65,-1.03) {Label acuan};
+
+    \draw[flow] (context) -- (detection);
+    \draw[flow] (detection) -- (records);
+    \draw[flow] (records.south) |- (eval.east);
+    \draw[flow] (labels) -- (eval);
+\end{tikzpicture}

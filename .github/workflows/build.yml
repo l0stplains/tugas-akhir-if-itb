@@ -15,6 +15,9 @@ on:
       - '.chktexrc'
       - '.github/workflows/build.yml'
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate LaTeX
@@ -39,8 +42,7 @@ jobs:
           test -f src/resources/chapter-2-infrastructure-diagram.png
 
   build:
-    name: Build PDF
-    if: github.event_name == 'push'
+    name: Build proposal and thesis PDFs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -50,12 +52,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
-            texlive-bibtex-extra biber xzdec texlive-lang-other latexmk
+            texlive-pictures texlive-bibtex-extra biber xzdec texlive-lang-other latexmk
 
-      - name: Build thesis
-        run: make build
+      - name: Build proposal and thesis
+        run: make build-proposal build
 
-      - name: Upload PDF artifact
+      - name: Upload proposal PDF
+        uses: actions/upload-artifact@v6
+        with:
+          name: proposal-pdf
+          path: dist/proposal.pdf
+          if-no-files-found: error
+
+      - name: Upload thesis PDF
         uses: actions/upload-artifact@v6
         with:
           name: thesis-pdf

@@ -1,12 +1,12 @@
 %--------------------------------------------------------------------%
-% Bab II — Studi Literatur
+% Bab II — Kajian Pustaka
 % @author Refki Alfarizi
 %--------------------------------------------------------------------%
 
-\chapter{Studi Literatur}
+\chapter{Kajian Pustaka}
 \label{chap:studi-literatur}
 
-Bab ini berisi studi literatur yang berkaitan dengan topik persoalan tugas akhir untuk memberikan informasi mengenai dasar teori dan studi yang digunakan. Bab ini diharapkan dapat membantu pembaca untuk lebih memahami penelitian tugas akhir ini.
+Bab ini membahas kompatibilitas perangkat lunak, analisis statis, dan pemanfaatan LLM untuk menelaah perubahan kode. Pembahasan dilanjutkan dengan ukuran evaluasi deteksi BC dan kajian terhadap penelitian terkait.
 
 \section{Kompatibilitas Perangkat Lunak}
 \label{sec:kompatibilitas}
@@ -85,7 +85,9 @@ Salah satu cara menyusun konteks adalah memilih kode berdasarkan hubungan pemang
 
 Pada pendekatan berbasis agen, LLM ikut menentukan informasi yang perlu dicari. Model memilih alat, misalnya untuk mencari nama metode atau membaca berkas sumber. Hasil dari alat dimasukkan kembali ke konteks model sehingga dapat digunakan untuk menentukan langkah berikutnya. ReAct memperlihatkan bagaimana proses penalaran dan tindakan semacam ini dapat berlangsung secara bergantian \parencite{Yao2023ReAct}.
 
-Pencarian teks dapat membantu agen menemukan penyebutan suatu metode di dalam repositori. Alat analisis statis dapat menyediakan informasi lain, misalnya hubungan pemanggilan yang mungkin terjadi di antara metode. Informasi ini dapat mengarahkan agen ke bagian kode yang perlu dibaca. Pengaruh akses tersebut terhadap hasil tugas dan biaya penelusuran bergantung pada informasi yang diperlukan untuk menyelesaikan tugas \parencite{Sepidband2026CodeRepresentations}.
+Pencarian teks dapat menemukan berkas yang menyebut nama suatu metode. Dengan alat analisis statis, agen dapat meminta daftar metode yang mungkin dipanggil, lalu membaca kode yang diperlukan.
+
+\textcite{Sepidband2026CodeRepresentations} membandingkan agen dengan alat penelusuran umum dan agen yang juga diberi akses serta petunjuk untuk memakai representasi program, termasuk \textit{call graph}. Dalam studi tersebut, ketika informasi struktur program digunakan, rata-rata jumlah token turun pada tugas pencarian lokasi galat, tetapi naik pada tugas pembuatan tes. Temuan ini menunjukkan bahwa biaya penelusuran perlu dinilai sesuai dengan tugas yang dikerjakan.
 
 \section{Evaluasi Deteksi \textit{Breaking Changes}}
 \label{sec:evaluasi-bc}

@@ -1,66 +1,78 @@
 %--------------------------------------------------------------------%
-%
-% Bab III — Analisis dan Perancangan
-%
+% Bab III — Analisis Deteksi Behavioral Breaking Changes
 % @author Refki Alfarizi
-%
-%--------------------------------------------------------------------%
-%
-% Berisi analisis masalah, solusi umum, dan rancangan solusi.
-% Ganti teks placeholder dengan isi sebenarnya.
-%
 %--------------------------------------------------------------------%
 
-\chapter{Analisis dan Perancangan}
+\chapter{Analisis Deteksi \textit{Behavioral Breaking Changes}}
+\label{chap:analisis-deteksi}
 
-Bab ini menjelaskan bagaimana persoalan yang dirumuskan di Bab I
-dianalisis dan dirancang solusinya. Pembaca seharusnya memahami
-pendekatan yang diambil serta alasan pemilihan solusi sebelum
-membaca bab evaluasi.
+Bab ini membahas persoalan deteksi BC perilaku, alasan pemilihan pendekatan, serta rancangan eksperimen untuk membandingkan pendekatan tersebut.
 
-\section{Analisis Masalah}
+\section{Analisis Persoalan}
+\label{sec:analisis-persoalan-bc}
 
-Jelaskan persoalan tugas akhir secara rinci berdasarkan rumusan
-masalah. Uraikan kondisi yang ada, kebutuhan pengguna atau sistem,
-serta kendala yang menjadi fokus penyelesaian.
+Sebelum memperbarui pustaka, pengembang perlu mengetahui apakah versi baru masih memenuhi kontrak API yang digunakan klien. Untuk setiap kasus, detektor menelaah kode kedua versi pustaka. Sasarannya adalah satu API publik yang telah ditentukan dan tetap dapat dipanggil setelah pembaruan.
 
-\blindtext
+Perilaku API dapat berubah meskipun kode metode publik tetap sama. Pada contoh di Bab~I, misalkan \texttt{bolehDaftar} langsung mengembalikan hasil metode bantu \texttt{cekUsia}. Gambar~\ref{fig:batas-usia} menunjukkan akibat kenaikan batas usia pada \texttt{cekUsia} dari 18 menjadi 21 tahun. Pengguna berusia 20 tahun kini ditolak, padahal kontrak lama menjamin penerimaan mulai usia 18 tahun.
 
-\section{Solusi Umum}
-
-Deskripsikan solusi atau pendekatan umum yang relevan dengan
-persoalan. Bandingkan alternatif yang ada dan jelaskan mengapa
-pendekatan tertentu dipilih untuk dikembangkan lebih lanjut.
-
-\blindtext
-
-\section{Rancangan Solusi}
-
-Uraikan rancangan solusi yang diusulkan, meliputi arsitektur,
-komponen, alur kerja, model data, antarmuka, atau aspek teknis
-lainnya sesuai topik tugas akhir. Contoh berikut menampilkan data
-dari berkas CSV di direktori \texttt{resources/}.
-
-\begin{table}[ht]
+\begin{figure}[!htbp]
     \centering
-    \caption{Kebutuhan fungsional sistem}
-    \label{tab:sample-requirements}
-    \csvautotabular{resources/chapter-3-sample-requirements.csv}
+    \input{resources/figures/bab3-batas-usia}
+    \caption{Dampak perubahan batas usia pada metode bantu terhadap hasil API}
+    \label{fig:batas-usia}
+\end{figure}
+
+\begin{samepage}
+Pada contoh tersebut, kedua versi memanggil \texttt{cekUsia} untuk setiap masukan, tetapi hasilnya hanya berbeda untuk usia 18--20 tahun. Hubungan pemanggilan membantu menemukan metode yang perlu diperiksa. Detektor masih perlu menentukan masukan yang memicu perbedaan dan menilai apakah hasil yang diterima klien melanggar kontrak lama.
+
+\end{samepage}
+
+LLM dapat melewatkan pelanggaran kontrak jika konteksnya tidak memuat metode bantu yang berubah. Memperluas konteks dapat membantu model menemukan perubahan tersebut sekaligus menambah jumlah token yang diproses. Untuk membandingkan efektivitas deteksi dan penggunaan sumber daya, eksperimen perlu menggunakan kasus yang sama dengan variasi pada dukungan analisis statis dan cara model memperoleh konteks.
+
+\section{Pemilihan Pendekatan}
+\label{sec:pemilihan-pendekatan-bc}
+
+Pengaruh perubahan terhadap perilaku API dapat diperiksa melalui tes atau penelaahan kode. Penelitian ini memilih penelaahan kode agar perbandingan berfokus pada cara LLM memperoleh konteks.
+
+Pada BCaLLM, program memilih konteks berdasarkan aturan yang memanfaatkan hubungan pemanggilan \parencite{Cheng2026BCaLLM}. Pada pendekatan berbasis agen, model dapat mencari informasi selama penilaian, tetapi juga dapat melewatkan kode yang relevan atau memeriksa bagian yang tidak diperlukan.
+
+Keempat pendekatan pada Tabel~\ref{tab:pendekatan-deteksi-bc} menerima konteks awal yang sama, yaitu kode API sasaran pada kedua versi, perbedaan kode (\textit{diff}) API tersebut, dan informasi kontrak yang tersedia. Perbedaannya terletak pada akses terhadap kode tambahan.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Pendekatan deteksi yang dibandingkan}
+    \label{tab:pendekatan-deteksi-bc}
+    \linespread{1}\small
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+        \toprule
+        \textbf{Penilaian} & \textbf{Tanpa dukungan analisis statis} & \textbf{Dengan dukungan analisis statis} \\
+        \midrule
+        Tanpa agen & \textbf{P1.} Kode API sasaran, \textit{diff}, dan informasi kontrak & \textbf{P2.} Konteks P1 dan kode yang dipilih melalui \textit{call graph} \\
+        \addlinespace
+        Berbasis agen & \textbf{P3.} Alat untuk mencari dan membaca kode & \textbf{P4.} Alat pada P3 dan alat penelusuran \textit{call graph} \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\begin{table}[ht]
+\begin{samepage}
+P1 menjadi pembanding bagi P2 untuk mengukur perubahan efektivitas deteksi setelah konteks awal dilengkapi dengan kode hasil penelusuran \textit{call graph}. Agen juga dapat menemukan kode melalui pencarian dan pembacaan berkas. Karena itu, P4 dibandingkan dengan P3 yang menyediakan alat umum yang sama. Kedua perbandingan ini menjawab rumusan masalah pertama.
+
+\end{samepage}
+
+Rumusan masalah kedua membandingkan efektivitas deteksi dan penggunaan sumber daya P2 dan P4 secara keseluruhan. Program memilih konteks menurut aturan pada P2, sedangkan agen pada P4 menentukan informasi apa yang diminta selama penelusuran.
+
+\section{Gambaran Solusi}
+\label{sec:gambaran-solusi-bc}
+
+Kerangka eksperimen menjalankan keempat pendekatan dengan model dan kasus evaluasi yang sama. Untuk menyiapkan konteks awal, kerangka mengambil kode kedua versi pustaka melalui kakas pengelolaan versi. Gambar~\ref{fig:alur-eksperimen-bc} menunjukkan alur dari penyiapan konteks hingga evaluasi.
+
+\begin{figure}[htbp]
     \centering
-    \caption{Komponen arsitektur sistem}
-    \label{tab:sample-components}
-    \csvautotabular{resources/chapter-3-sample-components.csv}
-\end{table}
+    \input{resources/figures/bab3-experiment-workflow}
+    \caption{Alur kerangka eksperimen deteksi BC perilaku}
+    \label{fig:alur-eksperimen-bc}
+\end{figure}
 
-    \subsection{Subbab}
+Pada P1, LLM langsung menilai kasus dari konteks awal. Pada P2, program menelusuri hubungan pemanggilan untuk memilih kode tambahan sebelum penilaian. Agen pada P3 dan P4 mencari dan membaca kode kedua versi melalui pemanggilan alat pada antarmuka LLM\@. Agen pada P4 juga dapat memeriksa hubungan pemanggilan melalui alat analisis statis yang digunakan pada P2.
 
-    \blindtext
-
-    \subsubsection{Subsubbab}
-
-    \blindtext
-
-\blindtext
+Kerangka eksperimen mencatat prediksi, kode yang digunakan, jumlah token, dan waktu analisis. Waktu penyiapan hubungan pemanggilan dicatat terpisah agar biaya persiapan dapat dinilai bersama biaya penilaian. Pada evaluasi, label acuan yang ditelaah berdasarkan kontrak API versi lama digunakan untuk menghitung \textit{precision}, \textit{recall}, dan F1 dari prediksi masing-masing pendekatan.
